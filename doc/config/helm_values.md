@@ -60,18 +60,18 @@ Core SKLTP / VP instance settings.
 
 ## server
 
-Embedded management server (Undertow) settings — serves Actuator endpoints.
+Embedded management server (Tomcat) settings — serves Actuator endpoints.
 
 | Key                                | Description                                                                                                                                        |
 |------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `server.forwardHeadersStrategy`    | Spring Boot forwarded-headers strategy (`NONE`, `NATIVE`, `FRAMEWORK`). Controls how `X-Forwarded-*` headers are handled by the management server. |
 | `server.port`                      | Port for the management / Actuator HTTP server.                                                                                                    |
-| `server.undertow.accesslogDir`     | Directory for Undertow access log files. Typically a template expression referencing `paths.log`.                                                  |
-| `server.undertow.accesslogEnabled` | Enable or disable Undertow access logging.                                                                                                         |
-| `server.undertow.accesslogPattern` | Access log format pattern (e.g. `common`, `combined`).                                                                                             |
-| `server.undertow.accesslogPrefix`  | Filename prefix for access log files.                                                                                                              |
-| `server.undertow.accesslogRotate`  | Enable daily rotation of access log files.                                                                                                         |
-| `server.undertow.accesslogSuffix`  | Filename suffix for access log files.                                                                                                              |
+| `server.tomcat.accesslogDirectory` | Directory for Tomcat access log files. Typically a template expression referencing `paths.log`.                                                   |
+| `server.tomcat.accesslogEnabled`   | Enable or disable Tomcat access logging.                                                                                                          |
+| `server.tomcat.accesslogPattern`   | Access log format pattern (e.g. `common`, `combined`).                                                                                            |
+| `server.tomcat.accesslogPrefix`    | Filename prefix for access log files.                                                                                                             |
+| `server.tomcat.accesslogRotate`    | Enable daily rotation of access log files.                                                                                                        |
+| `server.tomcat.accesslogSuffix`    | Filename suffix for access log files.                                                                                                             |
 
 ---
 
@@ -445,4 +445,3 @@ Kubernetes health probes for the VP container.
 [VP Camel konfigurering]: <configuration.md>
 [Loggning konfiguration]: <logging_configuration.md>
 [Detaljerad konfiguration]: <detail_config.md>
-

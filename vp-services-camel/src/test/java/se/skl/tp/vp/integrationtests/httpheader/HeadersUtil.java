@@ -2,12 +2,11 @@ package se.skl.tp.vp.integrationtests.httpheader;
 
 import static org.apache.camel.language.constant.ConstantLanguage.constant;
 
-import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
-import io.undertow.util.FileUtils;
 import se.skl.tp.vp.constants.HttpHeaders;
+import se.skl.tp.vp.util.TestResourceUtil;
 
 public class HeadersUtil {
 
@@ -38,8 +37,7 @@ public class HeadersUtil {
     // This header is used as alias for the incoming address, when processing access to vp (whitelist)
     headers.put("X-Forwarded-For", constant("1.2.3.4"));
     headers.put(HttpHeaders.SOAP_ACTION, "action");
-    URL filePath = HeadersUtil.class.getClassLoader().getResource("certs/clientPemWithWhiteSpaces.pem");
-    headers.put(certAuthHeaderName, FileUtils.readFile(filePath));
+    headers.put(certAuthHeaderName, TestResourceUtil.readUtf8("certs/clientPemWithWhiteSpaces.pem"));
     return headers;
   }
 

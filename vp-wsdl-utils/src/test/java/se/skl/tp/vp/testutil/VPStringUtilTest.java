@@ -1,6 +1,6 @@
 package se.skl.tp.vp.testutil;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.skl.tp.vp.testutil.VPStringUtil.concat;
 import static se.skl.tp.vp.testutil.VPStringUtil.hasANonEmptyValue;
 import static se.skl.tp.vp.testutil.VPStringUtil.inputStream2UTF8Str;
@@ -11,7 +11,7 @@ import static se.skl.tp.vp.wsdl.PathHelper.getPath;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.net.URISyntaxException;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class VPStringUtilTest {
 

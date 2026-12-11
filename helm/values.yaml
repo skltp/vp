@@ -32,8 +32,8 @@ propagateCorrelationIdForHttps: true
 server:
   forwardHeadersStrategy: NONE
   port: "8089"
-  undertow:
-    accesslogDir: "{{ tpl .Values.paths.log . }}"
+  tomcat:
+    accesslogDirectory: "{{ tpl .Values.paths.log . }}"
     accesslogEnabled: false
     accesslogPattern: common
     accesslogPrefix: access_log

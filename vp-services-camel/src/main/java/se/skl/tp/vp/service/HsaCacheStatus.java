@@ -1,12 +1,12 @@
 package se.skl.tp.vp.service;
 
-import java.util.Date;
+import java.time.Instant;
 import lombok.Data;
 
 @Data
 public class HsaCacheStatus {
   boolean initialized;
-  Date resetDate;
+  Instant resetDate;
   int numInCacheOld;
   int numInCacheNew;
 }

@@ -1,8 +1,8 @@
 package se.skl.tp.vp.actuator;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthIndicator;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.stereotype.Component;
 import se.skl.tp.vp.service.HsaCacheService;
 import se.skl.tp.vp.service.HsaCacheStatus;

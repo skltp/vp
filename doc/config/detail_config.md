@@ -52,13 +52,13 @@ server.port=<portnummer>
 # true om(när) en lastbalanserare används framför VP
 server.use-forward-headers=true 
 
-# Konfiguration för undertow accesslog
-server.undertow.accesslog.dir=/var/log/camel
-server.undertow.accesslog.enabled=true
-server.undertow.accesslog.pattern=common
-server.undertow.accesslog.prefix=access_log
-server.undertow.accesslog.rotate=true
-server.undertow.accesslog.suffix=.log
+# Konfiguration för Tomcat accesslog
+server.tomcat.accesslog.directory=/var/log/camel
+server.tomcat.accesslog.enabled=true
+server.tomcat.accesslog.pattern=common
+server.tomcat.accesslog.prefix=access_log
+server.tomcat.accesslog.rotate=true
+server.tomcat.accesslog.suffix=.log
 
 #debug=true
 
