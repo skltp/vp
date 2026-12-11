@@ -1,11 +1,11 @@
 package se.skl.tp.vp.integrationtests.getstatus;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.skl.tp.vp.status.GetStatusProcessor.KEY_HSA_CACHE_INITIALIZED;
 import static se.skl.tp.vp.status.GetStatusProcessor.KEY_NETTY_DIRECT_MEMORY;
 import static se.skl.tp.vp.status.GetStatusProcessor.KEY_SERVICE_STATUS;
 import static se.skl.tp.vp.status.GetStatusProcessor.KEY_TAK_CACHE_INITIALIZED;
-import static se.skl.tp.vp.util.JunitUtil.assertStringContains;
 
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
@@ -19,13 +19,18 @@ import se.skl.tp.vp.TestBeanConfiguration;
 import se.skl.tp.vp.constants.PropertyConstants;
 import se.skl.tp.vp.integrationtests.utils.StartTakService;
 import se.skl.tp.vp.util.LeakDetectionBaseTest;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @CamelSpringBootTest
 @SpringBootTest(classes = TestBeanConfiguration.class)
 @TestPropertySource("classpath:application.properties")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @StartTakService
-public class GetStatusIT extends LeakDetectionBaseTest {
+class GetStatusIT extends LeakDetectionBaseTest {
+
+  private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
   @Produce
   protected ProducerTemplate producerTemplate;
@@ -34,38 +39,33 @@ public class GetStatusIT extends LeakDetectionBaseTest {
   private String getUrl;
 
   @Test
-  public void getStatusResponseTest() {
-    String statusResponse = producerTemplate.requestBody("netty-http:" + getUrl, "", String.class);
-    assertTrue(statusResponse.startsWith("{") && statusResponse.endsWith("}"));
-    assertStringContains(statusResponse, String.format("\"%s\": \"Started\"", KEY_SERVICE_STATUS));
-    assertStringContains(statusResponse,
-        String.format("\"%s\": \"true\"", KEY_TAK_CACHE_INITIALIZED));
-    assertStringContains(statusResponse,
-        String.format("\"%s\": \"true\"", KEY_HSA_CACHE_INITIALIZED));
+  void getStatusResponseTest() throws JacksonException {
+    JsonNode statusResponse = getStatusResponse("netty-http:" + getUrl);
+    assertEquals("Started", statusResponse.get(KEY_SERVICE_STATUS).asString());
+    assertEquals("true", statusResponse.get(KEY_TAK_CACHE_INITIALIZED).asString());
+    assertEquals("true", statusResponse.get(KEY_HSA_CACHE_INITIALIZED).asString());
   }
 
   @Test
-  public void getStatusResponseWithMemoryTest() {
-    String statusResponse = producerTemplate
-        .requestBody(String.format("netty-http:%s?memory", getUrl), "", String.class);
-    assertTrue(statusResponse.startsWith("{") && statusResponse.endsWith("}"));
-    assertStringContains(statusResponse, String.format("\"%s\": \"Started\"", KEY_SERVICE_STATUS));
-    assertStringContains(statusResponse,
-        String.format("\"%s\": \"true\"", KEY_TAK_CACHE_INITIALIZED));
-    assertStringContains(statusResponse,
-        String.format("\"%s\": \"true\"", KEY_HSA_CACHE_INITIALIZED));
-    assertStringContains(statusResponse,
-        String.format("\"%s\": \"Direct:", KEY_NETTY_DIRECT_MEMORY));
+  void getStatusResponseWithMemoryTest() throws JacksonException {
+    JsonNode statusResponse =
+        getStatusResponse(String.format("netty-http:%s?memory", getUrl));
+    assertEquals("Started", statusResponse.get(KEY_SERVICE_STATUS).asString());
+    assertEquals("true", statusResponse.get(KEY_TAK_CACHE_INITIALIZED).asString());
+    assertEquals("true", statusResponse.get(KEY_HSA_CACHE_INITIALIZED).asString());
+    assertTrue(statusResponse.get(KEY_NETTY_DIRECT_MEMORY).asString().startsWith("Direct:"));
   }
 
   @Test
-  public void getStatusResponseWithNettyTest() {
-    String statusResponse = producerTemplate
-        .requestBody(String.format("netty-http:%s?netty", getUrl), "", String.class);
-    assertTrue(statusResponse.startsWith("{") && statusResponse.endsWith("}"));
-    assertStringContains(statusResponse, "\"Allocator\": \"AdaptiveByteBufAllocator\"");
-    assertStringContains(statusResponse, "NettyTotal");
-    assertStringContains(statusResponse, "direct bytes:");
-    assertStringContains(statusResponse, "Heap bytes:");
+  void getStatusResponseWithNettyTest() throws JacksonException {
+    JsonNode statusResponse = getStatusResponse(String.format("netty-http:%s?netty", getUrl));
+    assertEquals("AdaptiveByteBufAllocator", statusResponse.get("Allocator").asString());
+    assertTrue(statusResponse.get("NettyTotal").asString().contains("direct bytes:"));
+    assertTrue(statusResponse.get("NettyTotal").asString().contains("Heap bytes:"));
+  }
+
+  private JsonNode getStatusResponse(String endpoint) throws JacksonException {
+    String response = producerTemplate.requestBody(endpoint, "", String.class);
+    return OBJECT_MAPPER.readTree(response);
   }
 }

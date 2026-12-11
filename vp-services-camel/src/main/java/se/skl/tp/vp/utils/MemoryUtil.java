@@ -7,10 +7,14 @@ import io.netty.buffer.ByteBufAllocatorMetricProvider;
 import java.lang.management.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import org.json.JSONException;
-import org.json.JSONObject;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectWriter;
 
 public class MemoryUtil {
+
+  private static final ObjectWriter PRETTY_JSON_WRITER =
+      new ObjectMapper().writerWithDefaultPrettyPrinter();
 
   private MemoryUtil() {
   }
@@ -58,13 +62,12 @@ public class MemoryUtil {
     return map;
   }
 
-  public static String getNettyMemoryJsonString() {
-    final Map<String, Object> nettyMemoryMap = getNettyMemoryMap();
-    try {
-      return new JSONObject(nettyMemoryMap).toString(2).replace("\\/", "/");
-    } catch (JSONException e) {
-      return new JSONObject(nettyMemoryMap).toString();
-    }
+  public static String getNettyMemoryJsonString() throws JacksonException {
+    return toPrettyJson(getNettyMemoryMap());
+  }
+
+  public static String toPrettyJson(Map<String, ?> values) throws JacksonException {
+    return PRETTY_JSON_WRITER.writeValueAsString(values);
   }
 
   public static String bytesReadable(long v) {

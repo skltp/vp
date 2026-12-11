@@ -3,10 +3,11 @@ package se.skl.tp.vp.status;
 import io.netty.buffer.ByteBufAllocator;
 import io.netty.buffer.ByteBufAllocatorMetric;
 import java.lang.management.MemoryUsage;
-import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,8 +17,6 @@ import org.apache.camel.Processor;
 import org.apache.camel.Route;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.impl.engine.DefaultRoute;
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.stereotype.Service;
@@ -27,9 +26,13 @@ import se.skl.tp.vp.service.HsaCacheStatus;
 import se.skl.tp.vp.service.TakCacheService;
 import se.skl.tp.vp.utils.MemoryUtil;
 import se.skltp.takcache.TakCacheLog;
+import tools.jackson.core.JacksonException;
 
 @Service
 public class GetStatusProcessor implements Processor {
+
+  private static final DateTimeFormatter DATE_FORMAT =
+      DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
   public static final String KEY_APP_NAME = "Name";
   public static final String KEY_APP_VERSION = "Version";
@@ -64,18 +67,13 @@ public class GetStatusProcessor implements Processor {
   BuildProperties buildProperties;
 
   @Override
-  public void process(Exchange exchange) {
+  public void process(Exchange exchange) throws JacksonException {
     boolean showNettyMemory = exchange.getIn().getHeaders().containsKey("netty");
     boolean showExtendedMemory = exchange.getIn().getHeaders().containsKey("memory");
     if (showNettyMemory) {
       exchange.getIn().setBody(MemoryUtil.getNettyMemoryJsonString());
     } else {
-      JSONObject jsonObject = new JSONObject(registerInfo(showExtendedMemory));
-      try {
-        exchange.getIn().setBody(jsonObject.toString(2).replace("\\/", "/"));
-      } catch (JSONException e) {
-        exchange.getIn().setBody(jsonObject.toString());
-      }
+      exchange.getIn().setBody(MemoryUtil.toPrettyJson(registerInfo(showExtendedMemory)));
     }
     exchange.getIn().getHeaders().put(HttpHeaders.HEADER_CONTENT_TYPE, "application/json");
   }
@@ -85,7 +83,9 @@ public class GetStatusProcessor implements Processor {
 
     map.put(KEY_APP_NAME, buildProperties.getName());
     map.put(KEY_APP_VERSION, buildProperties.getVersion());
-    map.put(KEY_APP_BUILD_TIME, buildProperties.getTime());
+    map.put(
+        KEY_APP_BUILD_TIME,
+        buildProperties.getTime() == null ? null : buildProperties.getTime().toString());
 
     ServiceStatus serviceStatus = camelContext.getStatus();
     map.put(KEY_SERVICE_STATUS, "" + serviceStatus);
@@ -181,9 +181,8 @@ public class GetStatusProcessor implements Processor {
         takCacheLog.getNumberBehorigheter());
   }
 
-  private String getFormattedDate(Date date) {
-    SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
-    return date == null ? "" : dateFormat.format(date);
+  private String getFormattedDate(Instant instant) {
+    return instant == null ? "" : DATE_FORMAT.format(instant.atZone(ZoneId.systemDefault()));
   }
 
   private String getFormattedDuration(Duration duration) {
