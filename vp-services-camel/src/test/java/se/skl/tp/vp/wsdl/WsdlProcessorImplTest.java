@@ -15,7 +15,7 @@ import org.apache.camel.support.DefaultExchange;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
 import org.junit.jupiter.api.Test;
-import org.apache.camel.test.spring.junit5.CamelSpringBootTest;
+import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import se.skl.tp.vp.config.ProxyHttpForwardedHeaderProperties;

@@ -16,8 +16,9 @@ import io.netty.handler.codec.http.HttpHeaderValues;
 import io.netty.util.CharsetUtil;
 import java.util.Map;
 import org.apache.camel.CamelContext;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.apache.camel.test.spring.junit5.CamelSpringBootTest;
+import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
@@ -35,6 +36,11 @@ import se.skl.tp.vp.util.TestLogAppender;
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @StartTakService
 class ConnectionResetByPeerProblemIT extends LeakDetectionBaseTest {
+
+    @AfterEach
+    void stopResetByPeerServer() {
+        ResetByPeerServer.stopServer();
+    }
 
     @Autowired
     TestConsumer testConsumer;
@@ -54,18 +60,14 @@ class ConnectionResetByPeerProblemIT extends LeakDetectionBaseTest {
             ctx.writeAndFlush(response);
         };
 
-        try {
-            ResetByPeerServer.startServer(19007, b);
+        ResetByPeerServer.startServer(19007, b);
 
-            Map<String, Object> headers = HeadersUtil.createHttpHeaders();
-            String receiver = "HttpProducerResetByPeer";
-            String request = createGetCertificateRequest(receiver);
-            testConsumer.sendHttpRequestToVP(request, headers);
+        Map<String, Object> headers = HeadersUtil.createHttpHeaders();
+        String receiver = "HttpProducerResetByPeer";
+        String request = createGetCertificateRequest(receiver);
+        testConsumer.sendHttpRequestToVP(request, headers);
 
-            Thread.sleep(6000);
-        } finally {
-            ResetByPeerServer.stopServer();
-        }
+        Thread.sleep(6000);
 
         assertEquals(0, TestLogAppender.getNumEvents(MessageLogger.REQ_ERROR));
     }
@@ -87,8 +89,6 @@ class ConnectionResetByPeerProblemIT extends LeakDetectionBaseTest {
         String msg = TestLogAppender.getEventMessage(MessageLogger.REQ_ERROR,0);
         assertStringContains(msg, "java.net.SocketException: Connection reset");
         assertStringContains(msg, "labels.errorCode=\"VP009\"");
-
-        ResetByPeerServer.stopServer();
     }
     
 }

@@ -5,7 +5,6 @@ import static se.skl.tp.vp.util.soaprequests.TestSoapRequests.createGetCertifica
 import static se.skl.tp.vp.utils.MemoryUtil.getNettyMemoryJsonString;
 
 import io.netty.channel.ChannelHandlerContext;
-import io.undertow.util.FileUtils;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -14,7 +13,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.apache.camel.Exchange;
-import org.apache.camel.test.spring.junit5.CamelSpringBootTest;
+import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
@@ -32,6 +31,7 @@ import se.skl.tp.vp.integrationtests.utils.StartTakService;
 import se.skl.tp.vp.integrationtests.utils.TestConsumer;
 import se.skl.tp.vp.util.LeakDetectionBaseTest;
 import se.skl.tp.vp.util.TestLogAppender;
+import se.skl.tp.vp.util.TestResourceUtil;
 
 /**
  * This is a simple integrationtest for loadtesting ment to be run manually
@@ -209,8 +209,7 @@ public class ManualLoadTesting extends LeakDetectionBaseTest {
 
 
   private void callVpLargePayloads(String senderId ) {
-    String largeRequest = FileUtils
-        .readFile(getClass().getClassLoader().getResource("testfiles/ProcessNotificationLargePayload.xml"));
+    String largeRequest = TestResourceUtil.readUtf8("testfiles/ProcessNotificationLargePayload.xml");
     testConsumer.sendHttpRequestToVP(largeRequest, createHeaders(senderId), true);
   }
 

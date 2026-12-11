@@ -1,6 +1,7 @@
 package se.skl.tp.vp.status;
 
-import io.netty.buffer.PooledByteBufAllocatorMetric;
+import io.netty.buffer.ByteBufAllocator;
+import io.netty.buffer.ByteBufAllocatorMetric;
 import java.lang.management.MemoryUsage;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
@@ -126,16 +127,14 @@ public class GetStatusProcessor implements Processor {
   }
 
   private String getNettyDirectMemory() {
-    PooledByteBufAllocatorMetric nettyMetrics = MemoryUtil.getNettyPooledByteBufMetrics();
+    ByteBufAllocatorMetric nettyMetrics = MemoryUtil.getNettyByteBufMetrics();
     String usedDirectMem = MemoryUtil.bytesReadable(nettyMetrics.usedDirectMemory());
     String usedHeapMem = MemoryUtil.bytesReadable(nettyMetrics.usedHeapMemory());
 
-    return String.format("Direct: %s(Arenas:%d), Heap: %s(Arenas:%d), ThreadCaches: %d",
+    return String.format("Direct: %s, Heap: %s, Allocator: %s",
         usedDirectMem,
-        nettyMetrics.numDirectArenas(),
         usedHeapMem,
-        nettyMetrics.numHeapArenas(),
-        nettyMetrics.numThreadLocalCaches());
+        ByteBufAllocator.DEFAULT.getClass().getSimpleName());
   }
 
   private String getDirectMemoryString() {

@@ -35,21 +35,22 @@
   </distributionManagement>
 
   <properties>
-    <!-- TODO: REGULARLY CHECK UPDATES FOR DEPS -#- DEPENDENCIES CHECKED: MAY 2026. -->
+    <!-- TODO: REGULARLY CHECK UPDATES FOR DEPS -#- DEPENDENCIES CHECKED: DEC 2026. -->
 
     <!-- Core Dependencies and Properties-->
     <java.version>17</java.version>
     <maven.compiler.release>17</maven.compiler.release>
-    <camel.version>4.18.2</camel.version> <!-- MAR 2026 -->
-    <spring.boot-version>3.5.14</spring.boot-version> <!-- APR 2026 -->
-    <takdatahandler.version>3.4.5</takdatahandler.version> <!-- MAY 2026 -->
-    <cxf.version>4.1.6</cxf.version> <!-- MAY 2026 - 4.1.x is aligned to Spring Boot 3, and Jakarta EE10 - 4.2.x exists but is aligned to Spring Boot 4/EE11. -->
+    <camel.version>4.22.3</camel.version> <!-- DEC 2026 -->
+    <spring.boot-version>4.1.3</spring.boot-version> <!-- DEC 2026 -->
+    <takdatahandler.version>3.4.6</takdatahandler.version> <!-- DEC 2026 -->
+    <cxf.version>4.2.5</cxf.version> <!-- DEC 2026 - 4.2.x is aligned to Spring Boot 4 and Jakarta EE 11. -->
+    <netty.version>4.2.21.Final</netty.version> <!-- DEC 2026 - aligned to Camel 4.22.3. -->
 
     <!-- Supporting Deps -->
     <jacoco.plugin.version>0.8.14</jacoco.plugin.version> <!-- OCT 2025. Latest as of APR 2026. -->
     <lmax_disruptor-version>4.0.0</lmax_disruptor-version> <!-- SEP 2023. Latest as of APR 2026. -->
     <ecs-logging-java.version>1.7.0</ecs-logging-java.version> <!-- APR 2025. Latest as of APR 2026. -->
-    <log4j2.version>2.25.4</log4j2.version> <!-- MAR 2026 -->
+    <log4j2.version>2.25.5</log4j2.version> <!-- DEC 2026 -->
     <dom4j.version>2.1.5</dom4j.version> <!-- JUN 2025, 2.2.0 exists. -->
     <jaxen.version>1.2.0</jaxen.version> <!-- APR 2019 !!! TODO: Replace or remove. 2026-version exists. -->
     <jackson-databind.version>2.13.4.2</jackson-databind.version> <!-- OCT 2022 !!! TODO: Replace or upgrade. 2026-versions exists. -->
@@ -72,6 +73,21 @@
         <groupId>org.apache.logging.log4j</groupId>
         <artifactId>log4j-bom</artifactId>
         <version>${log4j2.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>io.netty</groupId>
+        <artifactId>netty-bom</artifactId>
+        <version>${netty.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.apache.cxf</groupId>
+        <artifactId>cxf-bom</artifactId>
+        <version>${cxf.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>

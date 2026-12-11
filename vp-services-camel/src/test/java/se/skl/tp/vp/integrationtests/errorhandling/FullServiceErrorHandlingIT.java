@@ -25,7 +25,6 @@ import static se.skl.tp.vp.util.soaprequests.TestSoapRequests.TJANSTEKONTRAKT_GE
 import static se.skl.tp.vp.util.soaprequests.TestSoapRequests.createGetCertificateRequest;
 import static se.skl.tp.vp.util.JunitUtil.assertStringContains;
 
-import java.net.URL;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -33,11 +32,10 @@ import jakarta.xml.soap.DetailEntry;
 import jakarta.xml.soap.Node;
 import jakarta.xml.soap.SOAPBody;
 
-import io.undertow.util.FileUtils;
 import jakarta.xml.soap.SOAPFault;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.apache.camel.test.spring.junit5.CamelSpringBootTest;
+import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -57,6 +55,7 @@ import se.skl.tp.vp.integrationtests.utils.TestConsumer;
 import se.skl.tp.vp.logging.MessageLogger;
 import se.skl.tp.vp.util.LeakDetectionBaseTest;
 import se.skl.tp.vp.util.TestLogAppender;
+import se.skl.tp.vp.util.TestResourceUtil;
 import se.skl.tp.vp.util.soaprequests.SoapUtils;
 
 @CamelSpringBootTest
@@ -406,9 +405,7 @@ class FullServiceErrorHandlingIT extends LeakDetectionBaseTest {
   }
 
   private String readPemCertificateFile() {
-    URL filePath = FullServiceErrorHandlingIT.class.getClassLoader().getResource("certs/clientPemWithWhiteSpaces.pem");
-    assertNotNull(filePath);
-    return FileUtils.readFile(filePath);
+    return TestResourceUtil.readUtf8("certs/clientPemWithWhiteSpaces.pem");
   }
 
   private static void logSoapFault(SOAPBody soapBody) {
