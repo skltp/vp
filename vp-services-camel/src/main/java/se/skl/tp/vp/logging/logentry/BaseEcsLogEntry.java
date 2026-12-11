@@ -1,8 +1,8 @@
 package se.skl.tp.vp.logging.logentry;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.logging.log4j.message.StringMapMessage;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Base class for ECS-compliant log entries.
@@ -11,7 +11,7 @@ import org.apache.logging.log4j.message.StringMapMessage;
 @Slf4j
 public abstract class BaseEcsLogEntry extends StringMapMessage {
 
-    public static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    public static final JsonMapper OBJECT_MAPPER = new JsonMapper();
     public static final String EVENT_KIND_VALUE = "event";
 
     protected static final EcsSystemProperties SYSTEM_PROPERTIES = EcsSystemProperties.getInstance();

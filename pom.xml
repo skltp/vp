@@ -53,8 +53,14 @@
     <log4j2.version>2.25.5</log4j2.version> <!-- DEC 2026 -->
     <dom4j.version>2.1.5</dom4j.version> <!-- JUN 2025, 2.2.0 exists. -->
     <jaxen.version>1.2.0</jaxen.version> <!-- APR 2019 !!! TODO: Replace or remove. 2026-version exists. -->
-    <jackson-databind.version>2.13.4.2</jackson-databind.version> <!-- OCT 2022 !!! TODO: Replace or upgrade. 2026-versions exists. -->
     <bouncycastle.version>1.84</bouncycastle.version> <!-- APR 2026 -->
+    <jaxws-rt.version>4.0.3</jaxws-rt.version> <!-- DEC 2026 -->
+    <json.version>20260719</json.version> <!-- DEC 2026 -->
+
+    <!-- Plugins -->
+    <maven-release-plugin.version>3.1.1</maven-release-plugin.version> <!-- DEC 2026 -->
+    <maven-surefire-plugin.version>3.5.5</maven-surefire-plugin.version> <!-- DEC 2026 -->
+    <maven-failsafe-plugin.version>3.5.5</maven-failsafe-plugin.version> <!-- DEC 2026 -->
 
     <!-- Project details -->
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -125,7 +131,7 @@
       <dependency>
         <groupId>com.sun.xml.ws</groupId>
         <artifactId>jaxws-rt</artifactId>
-        <version>4.0.3</version>
+        <version>${jaxws-rt.version}</version>
       </dependency>
       <dependency>
         <groupId>org.apache.cxf</groupId>
@@ -141,7 +147,7 @@
       <dependency>
         <groupId>org.json</groupId>
         <artifactId>json</artifactId>
-        <version>20240303</version>
+        <version>${json.version}</version>
       </dependency>
       <!-- Kept for the android-json exclusion -->
       <dependency>
@@ -176,7 +182,7 @@
 
       <plugin>
         <artifactId>maven-release-plugin</artifactId>
-        <version>3.1.1</version>
+        <version>${maven-release-plugin.version}</version>
         <configuration>
           <autoVersionSubmodules>true</autoVersionSubmodules>
           <tagNameFormat>v@{project.version}</tagNameFormat>
@@ -193,7 +199,7 @@
 
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.5.5</version>
+        <version>${maven-surefire-plugin.version}</version>
         <configuration>
           <argLine>-Dfile.encoding=UTF-8 ${argLine.leak}</argLine>
         </configuration>
@@ -201,7 +207,7 @@
 
       <plugin>
         <artifactId>maven-failsafe-plugin</artifactId>
-        <version>3.5.5</version>
+        <version>${maven-failsafe-plugin.version}</version>
         <executions>
           <execution>
             <goals>
