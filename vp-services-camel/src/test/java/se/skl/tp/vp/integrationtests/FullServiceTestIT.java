@@ -7,15 +7,12 @@ import static se.skl.tp.vp.util.soaprequests.TestSoapRequests.RECEIVER_HTTPS;
 import static se.skl.tp.vp.util.soaprequests.TestSoapRequests.createGetCertificateRequest;
 import static se.skl.tp.vp.util.soaprequests.TestSoapRequests.createGetCertificateRiv20UTF16Request;
 
-import io.undertow.util.FileUtils;
-
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.*;
-import org.apache.camel.test.spring.junit5.CamelSpringBootTest;
+import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -28,6 +25,7 @@ import se.skl.tp.vp.integrationtests.utils.TestConsumer;
 import se.skl.tp.vp.logging.MessageLogger;
 import se.skl.tp.vp.util.LeakDetectionBaseTest;
 import se.skl.tp.vp.util.TestLogAppender;
+import se.skl.tp.vp.util.TestResourceUtil;
 
 @CamelSpringBootTest
 @SpringBootTest
@@ -277,9 +275,7 @@ public class FullServiceTestIT extends LeakDetectionBaseTest {
     Map<String, Object> headers = new HashMap<>();
     headers.put(HttpHeaders.X_VP_INSTANCE_ID, vpInstanceId);
     headers.put(HttpHeaders.X_VP_SENDER_ID, "tp");
-    URL resource = getClass().getClassLoader().getResource("testfiles/ProcessNotificationLargePayload.xml");
-    assertNotNull(resource);
-    String largeRequest = FileUtils.readFile(resource);
+    String largeRequest = TestResourceUtil.readUtf8("testfiles/ProcessNotificationLargePayload.xml");
     String response = testConsumer.sendHttpRequestToVP(largeRequest, headers);
 
     assertEquals("<mocked answer/>", response);
@@ -300,9 +296,7 @@ public class FullServiceTestIT extends LeakDetectionBaseTest {
     mockProducer.setResponseBody("<mocked answer/>");
 
     Map<String, Object> headers = new HashMap<>();
-    URL resource = getClass().getClassLoader().getResource("testfiles/ProcessNotificationLargePayload.xml");
-    assertNotNull(resource);
-    String largeRequest = FileUtils.readFile(resource);
+    String largeRequest = TestResourceUtil.readUtf8("testfiles/ProcessNotificationLargePayload.xml");
     String response = testConsumer.sendHttpsRequestToVP(largeRequest, headers);
 
     assertEquals("<mocked answer/>", response);

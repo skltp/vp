@@ -1,7 +1,5 @@
 package se.skl.tp.vp.logging.logentry;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -10,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import se.skl.tp.vp.constants.HttpHeaders;
 import se.skl.tp.vp.constants.VPExchangeProperties;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Date;
 import java.util.HashMap;
@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class EcsLogEntryTest {
 
     private Exchange exchange;
-    private static final ObjectMapper objectMapper = new ObjectMapper();
+    private static final JsonMapper objectMapper = new JsonMapper();
 
     @BeforeEach
     void setUp() {
@@ -446,6 +446,7 @@ class EcsLogEntryTest {
         // Duration should be in nanoseconds, at least 100ms = 100,000,000 ns
         long durationNs = Long.parseLong(duration);
         assertTrue(durationNs >= 100000000L, "Duration should be at least 100ms in nanoseconds");
+        assertEquals(0L, durationNs % 1000000L, "Duration should retain millisecond precision");
     }
 
     @Test

@@ -1,16 +1,20 @@
 package se.skl.tp.vp.utils;
 
-import io.netty.buffer.PoolArenaMetric;
-import io.netty.buffer.PooledByteBufAllocator;
-import io.netty.buffer.PooledByteBufAllocatorMetric;
+import io.netty.buffer.ByteBufAllocator;
+import io.netty.buffer.ByteBufAllocatorMetric;
+import io.netty.buffer.ByteBufAllocatorMetricProvider;
 
 import java.lang.management.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import org.json.JSONException;
-import org.json.JSONObject;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectWriter;
 
 public class MemoryUtil {
+
+  private static final ObjectWriter PRETTY_JSON_WRITER =
+      new ObjectMapper().writerWithDefaultPrettyPrinter();
 
   private MemoryUtil() {
   }
@@ -34,50 +38,36 @@ public class MemoryUtil {
     return mbean.getNonHeapMemoryUsage();
   }
 
-  public static PooledByteBufAllocatorMetric getNettyPooledByteBufMetrics() {
-    return PooledByteBufAllocator.DEFAULT.metric();
+  public static ByteBufAllocatorMetric getNettyByteBufMetrics() {
+    ByteBufAllocator allocator = ByteBufAllocator.DEFAULT;
+    if (allocator instanceof ByteBufAllocatorMetricProvider metricProvider) {
+      return metricProvider.metric();
+    }
+    throw new IllegalStateException(
+        "Netty default allocator does not expose metrics: " + allocator.getClass().getName());
   }
 
 
   public static Map<String, Object> getNettyMemoryMap() {
     LinkedHashMap<String, Object> map = new LinkedHashMap<>();
 
-    PooledByteBufAllocatorMetric nettyMetrics = MemoryUtil.getNettyPooledByteBufMetrics();
-
-    long totActiveAllocations = 0;
-    int arenaNum = 0;
-
-    for (PoolArenaMetric poolArenaMetric : nettyMetrics.directArenas()) {
-      long activeAllocations = poolArenaMetric.numActiveAllocations();
-      totActiveAllocations += activeAllocations;
-      map.put("DirectArena" + (++arenaNum),
-          String.format("active alloc:%d(alloc:%d, dealloc:%d), ActiveBytes: %d, ThreadCaches: %d",
-              activeAllocations,
-              poolArenaMetric.numAllocations(),
-              poolArenaMetric.numDeallocations(),
-              poolArenaMetric.numActiveBytes(),
-              poolArenaMetric.numThreadCaches()));
-    }
+    ByteBufAllocatorMetric nettyMetrics = getNettyByteBufMetrics();
+    map.put("Allocator", ByteBufAllocator.DEFAULT.getClass().getSimpleName());
     map.put("NettyTotal",
         String.format(
-            "direct bytes:%s(active allocs:%d, Arenas:%d), Heap bytes: %s(Arenas:%d), ThreadCaches: %d",
+            "direct bytes:%s, Heap bytes: %s",
             nettyMetrics.usedDirectMemory(),
-            totActiveAllocations,
-            nettyMetrics.numDirectArenas(),
-            nettyMetrics.usedHeapMemory(),
-            nettyMetrics.numHeapArenas(),
-            nettyMetrics.numThreadLocalCaches()));
+            nettyMetrics.usedHeapMemory()));
 
     return map;
   }
 
-  public static String getNettyMemoryJsonString() {
-    final Map<String, Object> nettyMemoryMap = getNettyMemoryMap();
-    try {
-      return new JSONObject(nettyMemoryMap).toString(2).replace("\\/", "/");
-    } catch (JSONException e) {
-      return new JSONObject(nettyMemoryMap).toString();
-    }
+  public static String getNettyMemoryJsonString() throws JacksonException {
+    return toPrettyJson(getNettyMemoryMap());
+  }
+
+  public static String toPrettyJson(Map<String, ?> values) throws JacksonException {
+    return PRETTY_JSON_WRITER.writeValueAsString(values);
   }
 
   public static String bytesReadable(long v) {

@@ -14,18 +14,15 @@
  * under the License.
  *
  * Modifications copyright (C) 2026 Inera AB
- * The intention of the modifications is to return a standardized VP015 SOAP Fault
- * (HTTP 500) instead of a bare "413 Request Entity Too Large" when an incoming consumer
- * request exceeds vp.max.receive.length.
+ * Return the standardized VP015 SOAP fault for oversized consumer requests.
  *
- * This file is a classpath shadow of io.netty.handler.codec.http.HttpObjectAggregator from
- * netty-codec-http 4.1.132.Final. DO NOT DELETE. Keep in sync on Netty upgrades.
+ * This file shadows io.netty.handler.codec.http.HttpObjectAggregator from
+ * netty-codec-http 4.2.21.Final. Keep it synchronized with that version.
  */
 package io.netty.handler.codec.http;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
-import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -41,6 +38,7 @@ import static io.netty.handler.codec.http.HttpHeaderNames.CONNECTION;
 import static io.netty.handler.codec.http.HttpHeaderNames.CONTENT_LENGTH;
 import static io.netty.handler.codec.http.HttpHeaderNames.EXPECT;
 import static io.netty.handler.codec.http.HttpUtil.getContentLength;
+import static io.netty.util.internal.StringUtil.className;
 
 /**
  * A {@link ChannelHandler} that aggregates an {@link HttpMessage}
@@ -106,10 +104,10 @@ public class HttpObjectAggregator
         HttpVersion.HTTP_1_1, HttpResponseStatus.REQUEST_ENTITY_TOO_LARGE, Unpooled.EMPTY_BUFFER);
 
     static {
-        EXPECTATION_FAILED.headers().set(CONTENT_LENGTH, 0);
-        TOO_LARGE.headers().set(CONTENT_LENGTH, 0);
+        EXPECTATION_FAILED.headers().setInt(CONTENT_LENGTH, 0);
+        TOO_LARGE.headers().setInt(CONTENT_LENGTH, 0);
 
-        TOO_LARGE_CLOSE.headers().set(CONTENT_LENGTH, 0);
+        TOO_LARGE_CLOSE.headers().setInt(CONTENT_LENGTH, 0);
         TOO_LARGE_CLOSE.headers().set(CONNECTION, HttpHeaderValues.CLOSE);
     }
 
@@ -135,7 +133,7 @@ public class HttpObjectAggregator
      * consumed and discarded until the next request is received.
      */
     public HttpObjectAggregator(int maxContentLength, boolean closeOnExpectationFailed) {
-        super(maxContentLength);
+        super(maxContentLength, HttpObject.class);
         this.closeOnExpectationFailed = closeOnExpectationFailed;
     }
 
@@ -216,15 +214,13 @@ public class HttpObjectAggregator
 
         HttpUtil.setTransferEncodingChunked(start, false);
 
-        AggregatedFullHttpMessage ret;
         if (start instanceof HttpRequest) {
-            ret = new AggregatedFullHttpRequest((HttpRequest) start, content, null);
+            return new AggregatedFullHttpRequest((HttpRequest) start, content, null);
         } else if (start instanceof HttpResponse) {
-            ret = new AggregatedFullHttpResponse((HttpResponse) start, content, null);
+            return new AggregatedFullHttpResponse((HttpResponse) start, content, null);
         } else {
-            throw new Error();
+            throw new Error("Unexpected http message type: " + className(start));
         }
-        return ret;
     }
 
     @Override
@@ -244,17 +240,15 @@ public class HttpObjectAggregator
         //
         // See rfc2616 14.13 Content-Length
         if (!HttpUtil.isContentLengthSet(aggregated)) {
-            aggregated.headers().set(
+            aggregated.headers().setInt(
                     CONTENT_LENGTH,
-                    String.valueOf(aggregated.content().readableBytes()));
+                    aggregated.content().readableBytes());
         }
     }
 
     @Override
     protected void handleOversizedMessage(final ChannelHandlerContext ctx, HttpMessage oversized) throws Exception {
         if (oversized instanceof HttpRequest) {
-            // VP modification: return a standardized VP015 SOAP Fault (HTTP 500) instead of a
-            // bare 413, so consumers get the same kind of error message as for other VP faults.
             byte[] faultBody = OversizedRequestFault.soapFaultBody();
             FullHttpResponse response = new DefaultFullHttpResponse(
                     HttpVersion.HTTP_1_1, HttpResponseStatus.INTERNAL_SERVER_ERROR,

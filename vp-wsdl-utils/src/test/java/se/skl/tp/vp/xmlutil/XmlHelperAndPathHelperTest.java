@@ -1,7 +1,8 @@
 package se.skl.tp.vp.xmlutil;
 
-import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static se.skl.tp.vp.wsdl.PathHelper.PATH_PREFIX;
 import static se.skl.tp.vp.wsdl.PathHelper.getPath;
 import static se.skl.tp.vp.wsdl.PathHelper.findFilesInDirectory;
@@ -15,8 +16,8 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.dom4j.DocumentException;
 import org.dom4j.XPath;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import se.skl.tp.vp.testutil.VPStringUtil;
 
 public class XmlHelperAndPathHelperTest {
@@ -24,7 +25,7 @@ public class XmlHelperAndPathHelperTest {
   private File happy = null;
   private File sad = null;
 
-  @Before
+  @BeforeEach
   public void createXPath() throws IOException, URISyntaxException {
 
     List<File> folders =
@@ -69,7 +70,7 @@ public class XmlHelperAndPathHelperTest {
         createTestXPath("wsdl:definitions/wsdl:types/xs:schema/xs:import/@namespace");
     XmlHelper.applyHandlingToNodes(
         XmlHelper.openDocument(happy.getPath()), path, node -> noOfHandlings.getAndIncrement());
-    assertTrue(noOfHandlings.get()==2);
+    assertEquals(2, noOfHandlings.get());
 
   }
 
@@ -79,7 +80,7 @@ public class XmlHelperAndPathHelperTest {
         createTestXPath(
             "wsdl:definitions/wsdl:types/xs:schema/xs:import/@namespace[contains(.,'Responder')]");
     List<org.dom4j.Node> list = path.selectNodes(XmlHelper.openDocument(happy.getPath()));
-    assertTrue(list.size() == 1);
+    assertEquals(1, list.size());
   }
 
   @Test
@@ -88,7 +89,7 @@ public class XmlHelperAndPathHelperTest {
         createTestXPath(
             "wsdl:definitions/wsdl:types/xs:schema/xs:import/@namespace[contains(.,'Responder')]");
     List<org.dom4j.Node> list = path.selectNodes(XmlHelper.openDocument(sad.getPath()));
-    assertTrue(list.size() == 0);
+    assertTrue(list.isEmpty());
   }
 
   private XPath createTestXPath(String s) {

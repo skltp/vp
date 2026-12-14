@@ -2,9 +2,6 @@ package se.skl.tp.vp.timeout;
 
 import static se.skl.tp.vp.wsdl.PathHelper.getPath;
 
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -15,7 +12,12 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import se.skl.tp.vp.config.JsonConfigurationReader;
 import se.skl.tp.vp.constants.PropertyConstants;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.exc.InputCoercionException;
+import tools.jackson.core.exc.StreamReadException;
+import tools.jackson.core.type.TypeReference;
 
 @Service
 public class TimeoutConfigurationJson implements TimeoutConfiguration {
@@ -35,13 +37,18 @@ public class TimeoutConfigurationJson implements TimeoutConfiguration {
       @Value("${" + PropertyConstants.TIMEOUT_JSON_FILE_DEFAULT_TJANSTEKONTRAKT_NAME + "}")
           String timeoutJsonFileDefaultTjanstekontraktName)
       throws IOException {
-    ObjectMapper objectMapper = new ObjectMapper();
     try {
-      timeoutConfigs = objectMapper.readValue(getPath(timeoutJsonFile).toFile(), new TypeReference<List<TimeoutConfig>>() {});
+      timeoutConfigs = JsonConfigurationReader.read(getPath(timeoutJsonFile), new TypeReference<List<TimeoutConfig>>() {});
     } catch (FileNotFoundException e) {
       LOGGER.warn("Json file for timeouts not found at " + timeoutJsonFile + ".");
-    } catch (JsonParseException e) {
+    } catch (StreamReadException e) {
+      // Jackson 2 treated entry-level syntax and coercion errors as fatal mapping failures.
+      if (e instanceof InputCoercionException || !e.getPath().isEmpty()) {
+        throw new IOException("Could not parse timeout configuration at " + timeoutJsonFile, e);
+      }
       LOGGER.warn("Json file for timeouts " + timeoutJsonFile + " could not be parsed.");
+    } catch (JacksonException e) {
+      throw new IOException("Could not parse timeout configuration at " + timeoutJsonFile, e);
     } catch (URISyntaxException e) {
       LOGGER.warn("Json file for timeouts failed " + timeoutJsonFile + ".", e);
     }

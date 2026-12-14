@@ -1,7 +1,7 @@
 package se.skl.tp.vp.logging.logentry;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.core.JacksonException;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,7 +18,7 @@ public class EcsTlsLogEntry extends BaseEcsLogEntry {
     static {
         try {
             EVENT_CATEGORY_VALUE = OBJECT_MAPPER.writeValueAsString(List.of("configuration", "network"));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ExceptionInInitializerError(e);
         }
     }
@@ -58,7 +58,7 @@ public class EcsTlsLogEntry extends BaseEcsLogEntry {
                 putLabel(LABEL_PROTOCOL_COUNT, String.valueOf(protocols.size()));
                 try {
                     putLabel(LABEL_PROTOCOLS, OBJECT_MAPPER.writeValueAsString(protocols));
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     log.warn("Failed to serialize protocols list", e);
                     putLabel(LABEL_PROTOCOLS, protocols.toString());
                 }
@@ -67,7 +67,7 @@ public class EcsTlsLogEntry extends BaseEcsLogEntry {
                 putLabel(LABEL_CIPHER_SUITE_COUNT, String.valueOf(cipherSuites.size()));
                 try {
                     putLabel(LABEL_CIPHER_SUITES, OBJECT_MAPPER.writeValueAsString(cipherSuites));
-                } catch (JsonProcessingException e) {
+                } catch (JacksonException e) {
                     log.warn("Failed to serialize cipher suites list", e);
                     putLabel(LABEL_CIPHER_SUITES, cipherSuites.toString());
                 }

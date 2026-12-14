@@ -1,8 +1,8 @@
 package se.skl.tp.vp.logging.logentry;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Arrays;
 import java.util.List;
@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EcsTlsLogEntryTest {
 
-    private static final ObjectMapper objectMapper = new ObjectMapper();
+    private static final JsonMapper objectMapper = new JsonMapper();
 
     @Test
     void testBuilderCreatesSslContextRegisterLogEntry() {
@@ -345,5 +345,4 @@ class EcsTlsLogEntryTest {
         assertNull(entry.get(EcsFields.TLS_VERSION));
     }
 }
-
 

@@ -30,15 +30,25 @@ public class ResetByPeerServer {
 
             channel = b.bind(port).sync().channel();
 
-        } finally {
-
+        } catch (InterruptedException | RuntimeException e) {
+            stopServer();
+            throw e;
         }
     }
 
     public static void stopServer(){
-        channel.close();
-        bossGroup.shutdownGracefully();
-        workerGroup.shutdownGracefully();
+        if (channel != null) {
+            channel.close().syncUninterruptibly();
+            channel = null;
+        }
+        if (bossGroup != null) {
+            bossGroup.shutdownGracefully().syncUninterruptibly();
+            bossGroup = null;
+        }
+        if (workerGroup != null) {
+            workerGroup.shutdownGracefully().syncUninterruptibly();
+            workerGroup = null;
+        }
     }
 
 }

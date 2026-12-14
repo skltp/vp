@@ -2,8 +2,6 @@ package se.skl.tp.vp.wsdl;
 
 import static se.skl.tp.vp.wsdl.PathHelper.getPath;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -28,7 +26,10 @@ import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
+import se.skl.tp.vp.config.JsonConfigurationReader;
 import se.skl.tp.vp.constants.PropertyConstants;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 
 @Service
 @Log4j2
@@ -42,18 +43,16 @@ public class WsdlConfigurationJson implements WsdlConfiguration {
       @Value("${" + PropertyConstants.WSDL_JSON_FILE + "}") String wsdlJsonFile,
       @Value("${" + PropertyConstants.WSDLFILES_DIRECTORY + "}") String wsdlFilesDirectory)
       throws IOException, URISyntaxException {
-    ObjectMapper objectMapper = new ObjectMapper();
     try {
-      wsdlConfigs =
-          objectMapper.readValue(
-              getPath(wsdlJsonFile).toFile(),
-              new TypeReference<List<WsdlConfig>>() {});
+      wsdlConfigs = JsonConfigurationReader.read(getPath(wsdlJsonFile), new TypeReference<List<WsdlConfig>>() {});
     } catch (FileNotFoundException e) {
       wsdlConfigs = new ArrayList<>();
       log.warn(
           "Json file for wsdlconfiguration not found at "
               + wsdlJsonFile
               + ", unless wsdl paths are generated from base wsdl directory no wsdls are available.");
+    } catch (JacksonException e) {
+      throw new IOException("Could not parse WSDL configuration at " + wsdlJsonFile, e);
     }
 
     createConfigurationFromWsdlFiles(getPath(wsdlFilesDirectory).toString());

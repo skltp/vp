@@ -6,7 +6,7 @@ VP is a SOAP/HTTP message-routing intermediary in the Swedish national health IT
 **Key domain terms:** *vägval* = routing entry, *behörighet* = authorization entry, *TAK* = Service Addressing Catalogue, *HSA* = national organisational directory, *RIV-TA* = interoperability profile, *logical address / receiverId* = the HSA-ID of the target organisation, *senderId* = consumer HSA-ID extracted from certificate `SERIALNUMBER`.
 
 ## Tech Stack
-Java 17 · Spring Boot 3.4.3 · Apache Camel 4.8.5 · Netty HTTP (transport) · Undertow (actuator/management) · Maven 3.9+ (multi-module) · Lombok · Log4j2 (ECS + legacy layouts) · JUnit 5 + `camel-test-spring-junit5`
+Java 17 · Spring Boot 4.1.3 · Apache Camel 4.22.3 · Apache CXF 4.2.5 · Netty 4.2 HTTP (transport) · Tomcat (actuator/management) · Maven 3.9+ (multi-module) · Lombok · Log4j2 (ECS + legacy layouts) · JUnit 6 + `camel-test-spring-junit6`
 
 ## Module Layout
 | Module | Purpose |
@@ -48,7 +48,7 @@ No external services needed — tests use embedded mocks (`MockProducer`, `TakMo
 
 ### Known safe-to-ignore warnings
 - `MockBean has been deprecated` — existing test code uses the old annotation.
-- `HttpObjectDecoder.java uses or overrides a deprecated API` — intentional Netty classpath override; **do not delete** `vp-services-camel/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java`.
+- `HttpObjectDecoder.java` and `HttpObjectAggregator.java` are intentional Netty 4.2.21.Final classpath overrides; keep them synchronized with the matching `.4.2.21.Final.original` sources.
 
 ## Coding Conventions
 
@@ -87,4 +87,3 @@ After every change:
 1. `mvn clean install -DskipTests` — must compile without errors.
 2. `mvn verify` — all unit and integration tests must pass.
 3. For single-module changes: `mvn verify -pl vp-services-camel` (requires `vp-wsdl-utils` already installed in local repo).
-

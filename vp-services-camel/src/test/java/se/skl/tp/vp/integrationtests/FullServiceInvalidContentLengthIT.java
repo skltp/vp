@@ -8,7 +8,7 @@ import static se.skl.tp.vp.util.soaprequests.TestSoapRequests.createGetCertifica
 
 import java.util.HashMap;
 import java.util.Map;
-import org.apache.camel.test.spring.junit5.CamelSpringBootTest;
+import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

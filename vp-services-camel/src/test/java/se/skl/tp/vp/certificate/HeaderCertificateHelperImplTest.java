@@ -1,8 +1,6 @@
 package se.skl.tp.vp.certificate;
 
 
-import io.undertow.util.FileUtils;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -12,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Value;
 import se.skl.tp.vp.exceptions.VpSemanticException;
+import se.skl.tp.vp.util.TestResourceUtil;
 
 public class HeaderCertificateHelperImplTest {
 
@@ -50,7 +49,7 @@ public class HeaderCertificateHelperImplTest {
 
   @Test
   public void getSenderIDFromPemCertificate() {
-    String pemCert = FileUtils.readFile(getClass().getClassLoader().getResource("certs/cert_ou_is_tp.pem"));
+    String pemCert = TestResourceUtil.readUtf8("certs/cert_ou_is_tp.pem");
     String senderId = headerCertificateHelper.getSenderIDFromHeaderCertificate(pemCert);
     assertEquals("tp", senderId);
   }

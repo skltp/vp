@@ -2,8 +2,8 @@ package se.skl.tp.vp.service;
 
 import java.io.FileNotFoundException;
 import java.net.URL;
+import java.time.Instant;
 import java.util.Arrays;
-import java.util.Date;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,7 +48,7 @@ public class HsaCacheServiceImpl implements HsaCacheService {
 
   @Override
   public String resetCache() {
-    hsaCacheStatus.setResetDate(new Date());
+    hsaCacheStatus.setResetDate(Instant.now());
     String result = String.format("Start a reset of HSA cache using files: %s%n", Arrays.toString(hsaFiles));
     log.info(result);
     String logData;

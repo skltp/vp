@@ -1,13 +1,16 @@
 package se.skl.tp.vp.logging.logentry;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import io.netty.handler.codec.http.HttpHeaderNames;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.camel.Exchange;
 import se.skl.tp.vp.constants.HttpHeaders;
 import se.skl.tp.vp.constants.VPExchangeProperties;
 import se.skl.tp.vp.errorhandling.VpCodeMessages;
+import tools.jackson.core.JacksonException;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Slf4j
@@ -24,7 +27,7 @@ public class EcsLogEntry extends BaseEcsLogEntry {
             EVENT_CATEGORY_VALUE = OBJECT_MAPPER.writeValueAsString(List.of("web"));
             EVENT_TYPE_VALUE_REQ = OBJECT_MAPPER.writeValueAsString(List.of("access", "start"));
             EVENT_TYPE_VALUE_RESP = OBJECT_MAPPER.writeValueAsString(List.of("access", "end"));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new ExceptionInInitializerError(e);
         }
     }
@@ -189,7 +192,7 @@ public class EcsLogEntry extends BaseEcsLogEntry {
             putData(contentLength, exchange.getIn().getHeader(HttpHeaderNames.CONTENT_LENGTH.toString(), String.class));
             try {
                 putData(headersKey, OBJECT_MAPPER.writeValueAsString(headers));
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 putData(headersKey, "{}");
             }
 
@@ -260,7 +263,7 @@ public class EcsLogEntry extends BaseEcsLogEntry {
 
         private static Long getElapsedTime(Exchange exchange) {
             Date created = exchange.getProperty(VPExchangeProperties.EXCHANGE_CREATED, Date.class);
-            return 1000000 * (new Date().getTime() - created.getTime()); // Convert milliseconds to nanoseconds
+            return Duration.between(created.toInstant(), Instant.now().truncatedTo(ChronoUnit.MILLIS)).toNanos();
         }
 
         static void filterHeaders(Map<String, Object> headers, Map<String, String> res) {

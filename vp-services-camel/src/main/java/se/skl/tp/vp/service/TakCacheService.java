@@ -1,6 +1,6 @@
 package se.skl.tp.vp.service;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import se.skltp.takcache.RoutingInfo;
 import se.skltp.takcache.TakCacheLog;
@@ -15,7 +15,7 @@ public interface TakCacheService {
 
   List<RoutingInfo> getRoutingInfo(String tjanstegranssnitt, String receiverAddress);
 
-  Date getLastResetDate();
+  Instant getLastResetDate();
 
   TakCacheLog getLastRefreshLog();
 }

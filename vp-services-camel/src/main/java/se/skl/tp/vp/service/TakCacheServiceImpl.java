@@ -1,6 +1,6 @@
 package se.skl.tp.vp.service;
 
-import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ public class TakCacheServiceImpl implements TakCacheService {
   BehorighetHandler behorighetHandler;
   VagvalHandler vagvalHandler;
   TakCacheLog takCacheLog = null;
-  Date lastResetDate;
+  Instant lastResetDate;
 
   /**
    * Constructor.
@@ -52,7 +52,7 @@ public class TakCacheServiceImpl implements TakCacheService {
   @Override
   public TakCacheLog refresh() {
     takCacheLog = takCache.refresh();
-    lastResetDate = new Date();
+    lastResetDate = Instant.now();
     return takCacheLog;
   }
 
@@ -72,7 +72,7 @@ public class TakCacheServiceImpl implements TakCacheService {
   }
 
   @Override
-  public Date getLastResetDate() {
+  public Instant getLastResetDate() {
     return lastResetDate;
   }
 
