@@ -6,6 +6,7 @@ import static se.skl.tp.vp.xmlutil.XmlHelper.selectXPathStringValue;
 import static se.skl.tp.vp.util.JunitUtil.assertStringContains;
 
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -141,7 +142,7 @@ public class WsdlProcessorImplTest {
   private Exchange createExchangeWithHttpUrl(String httpUrl) throws MalformedURLException {
     CamelContext ctx = new DefaultCamelContext();
     Exchange ex = new DefaultExchange(ctx);
-    URL url = new URL(httpUrl);
+    URL url = URI.create(httpUrl).toURL();
     ex.getIn().setHeader(Exchange.HTTP_URL, url);
     return ex;
   }

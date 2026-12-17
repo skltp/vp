@@ -78,7 +78,7 @@ public class HttpSenderIdExtractorProcessorImpl implements HttpSenderIdExtractor
 
   private void handleRoutingHistory(Message message) {
     String forwardedList = message.getHeader(HttpHeaders.X_RIVTA_ROUTING_HISTORY, String.class);
-    if (forwardedList == null || forwardedList.length() == 0) {
+    if (forwardedList == null || forwardedList.isEmpty()) {
       forwardedList = message.getExchange().getProperty(VPExchangeProperties.SENDER_ID).toString();
     } else if (isInForwardedList(forwardedList)) {
       throw exceptionUtil.createVpSemanticException(VpSemanticErrorCodeEnum.VP014);

@@ -178,27 +178,10 @@ public class ManualLoadTesting extends LeakDetectionBaseTest {
   private void callWithRandomContract() {
     final CallTypes next = WEIGHTED_CALLS.next();
     switch (next) {
-
-      case LARGE_PAYLOAD:
-        callVpLargePayloads("tp");
-        break;
-
-      case NORMAL_PAYLOAD:
-        callVpSmallPayloads();
-        break;
-
-      case RESET_BY_PEER:
-        callVPResetByPeer();
-        break;
-
-      case VP007:
-        callVpLargePayloads("notKnownSenderId");
-        break;
-
-      default:
-        callVpLargePayloads("tp");
-        break;
-
+      case NORMAL_PAYLOAD -> callVpSmallPayloads();
+      case RESET_BY_PEER -> callVPResetByPeer();
+      case VP007 -> callVpLargePayloads("notKnownSenderId");
+      case LARGE_PAYLOAD -> callVpLargePayloads("tp");
     }
 
     final Integer responseCode = testConsumer.getResultEndpoint().getExchanges()

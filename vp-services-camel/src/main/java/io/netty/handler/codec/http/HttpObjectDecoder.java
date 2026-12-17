@@ -146,6 +146,7 @@ import static io.netty.util.internal.ObjectUtil.checkNotNull;
  * This recommendation stands even when both peers in the HTTP exchange are trusted,
  * as it helps with defence-in-depth.
  */
+@SuppressWarnings("deprecation") // VP: upstream Netty code uses deprecated APIs; keep diff to upstream minimal.
 public abstract class HttpObjectDecoder extends ByteToMessageDecoder {
     public static final int DEFAULT_MAX_INITIAL_LINE_LENGTH = 4096;
     public static final int DEFAULT_MAX_HEADER_SIZE = 8192;

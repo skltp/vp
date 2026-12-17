@@ -50,8 +50,7 @@ public class WsdlDefinitionHandler {
     if (types != null) {
       for (ExtensibilityElement extensibilityElement
           : CastUtils.cast(types.getExtensibilityElements(), ExtensibilityElement.class)) {
-        if (extensibilityElement instanceof Schema) {
-          Schema schema = (Schema) extensibilityElement;
+        if (extensibilityElement instanceof Schema schema) {
           traverseAllSchemas(schema, schemaReferenceMap);
         }
       }

@@ -171,7 +171,7 @@ public class LogExtraInfoBuilder {
     }
 
     public void putNotEmpty(K key, V value) {
-      if ((value != null && !((String) value).isEmpty())) {
+      if (value != null && !((String) value).isEmpty()) {
         put(key, value);
       }
     }

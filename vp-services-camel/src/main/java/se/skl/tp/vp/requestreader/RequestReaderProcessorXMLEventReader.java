@@ -71,7 +71,7 @@ public class RequestReaderProcessorXMLEventReader implements RequestReaderProces
       log.debug("XML extracted from MTOM msg:\n{}", xmlPayload);
       return xmlPayload;
     } else {
-      throw new VpTechnicalException(VpSemanticErrorCodeEnum.VP015,String.format("Failed to extract XML part from MTOM message"),  "Inkommande begäran är ej korrekt utformat och kan därför inte behandlas.");
+      throw new VpTechnicalException(VpSemanticErrorCodeEnum.VP015,"Failed to extract XML part from MTOM message",  "Inkommande begäran är ej korrekt utformat och kan därför inte behandlas.");
     }
   }
 

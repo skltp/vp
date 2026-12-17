@@ -40,8 +40,7 @@ public class HandleProducerExceptionProcessor implements Processor {
 
         // Detect Netty HTTP Operational Failure. Record HTTP Status Code.
         //   Abort if HTTP 500 AND SOAP-schema reference present in exception.
-        if (exception instanceof NettyHttpOperationFailedException) {
-          NettyHttpOperationFailedException opFailedException = (NettyHttpOperationFailedException) exception;
+        if (exception instanceof NettyHttpOperationFailedException opFailedException) {
           statusCode = opFailedException.getStatusCode();
 
           if (statusCode.equals(HTTP_STATUS_500)
@@ -51,8 +50,7 @@ public class HandleProducerExceptionProcessor implements Processor {
         }
 
         // Detect general HTTP Operational Failure. Record HTTP Status Code.
-        if (exception instanceof HttpOperationFailedException) {
-          HttpOperationFailedException opFailedException = (HttpOperationFailedException) exception;
+        if (exception instanceof HttpOperationFailedException opFailedException) {
           statusCode = opFailedException.getStatusCode();
         }
 

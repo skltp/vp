@@ -8,6 +8,7 @@ import static se.skl.tp.vp.wsdl.PathHelper.getPath;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLDecoder;
@@ -79,16 +80,18 @@ public class WsdlProcessorImpl implements WsdlProcessor {
     return exchange.getIn().getHeaders().containsKey("xsd");
   }
 
-  private URL createUrl(Exchange exchange) throws MalformedURLException {
+  private URL createUrl(Exchange exchange) throws MalformedURLException, URISyntaxException {
     URL localUrl = exchange.getIn().getHeader(Exchange.HTTP_URL, URL.class);
     ProxyUrl proxyUrl = forwardedProxyUtil.getForwardProxyUrl(exchange);
 
-    String prot = proxyUrl.getProtocol() != null ? proxyUrl.getProtocol() : localUrl.getProtocol();
-    String host = proxyUrl.getHost() != null ? proxyUrl.getHost() : localUrl.getHost();
-    int port = proxyUrl.getPort() != null ? Integer.valueOf(proxyUrl.getPort()) : localUrl.getPort();
+    String prot = proxyUrl.protocol() != null ? proxyUrl.protocol() : localUrl.getProtocol();
+    String host = proxyUrl.host() != null ? proxyUrl.host() : localUrl.getHost();
+    int port = proxyUrl.port() != null ? Integer.parseInt(proxyUrl.port()) : localUrl.getPort();
     String file = localUrl.getFile();
 
-    return new URL(prot, host, port, file);
+    // The URI constructor brackets IPv6 hosts the same way the deprecated URL(String, String, int, String) did.
+    String origin = new URI(prot, null, host, port, null, null, null).toString();
+    return URI.create(origin + file).toURL();
   }
 
 

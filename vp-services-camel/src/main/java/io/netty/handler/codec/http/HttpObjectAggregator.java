@@ -91,6 +91,7 @@ import static io.netty.util.internal.StringUtil.className;
  * @see HttpResponseDecoder
  * @see HttpServerCodec
  */
+@SuppressWarnings("deprecation") // VP: upstream Netty code uses deprecated APIs; keep diff to upstream minimal.
 public class HttpObjectAggregator
         extends MessageAggregator<HttpObject, HttpMessage, HttpContent, FullHttpMessage> {
     private static final InternalLogger logger = InternalLoggerFactory.getInstance(HttpObjectAggregator.class);

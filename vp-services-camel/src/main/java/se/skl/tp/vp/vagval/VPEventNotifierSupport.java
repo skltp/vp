@@ -34,8 +34,7 @@ public class VPEventNotifierSupport extends EventNotifierSupport {
 
   @Override
   public void notify(CamelEvent event) {
-    if (event instanceof ExchangeSentEvent) {
-      ExchangeSentEvent sent = (ExchangeSentEvent) event;
+    if (event instanceof ExchangeSentEvent sent) {
       Exchange exchange = sent.getExchange();
       if (isSentToProducer(sent, exchange)) {
         long timeTaken = sent.getTimeTaken();

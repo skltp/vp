@@ -16,7 +16,7 @@ public class CaseRandomize {
    *     is the same.
    */
   public static String randomCase(String pSource) {
-    if (pSource == null || pSource.equals("")) {
+    if (pSource == null || pSource.isEmpty()) {
       return pSource;
     }
 

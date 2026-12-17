@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 
 ENV BASE_DIR=/opt/skltp/ \
     USER=ind-app \

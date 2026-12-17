@@ -1,7 +1,6 @@
 package se.skl.tp.vp.errorhandling;
 
 import org.apache.camel.Exchange;
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.springframework.http.HttpStatus;
 import se.skl.tp.vp.constants.VPExchangeProperties;
 import se.skl.tp.vp.exceptions.VPFaultCodeEnum;
@@ -34,13 +33,28 @@ public class SoapFaultHelper {
     return String.format(SOAP_FAULT, codeEnum.getFaultCode(), escape(cause));
   }
 
-  private static String escape(final String string) {
-    return StringEscapeUtils.escapeXml(string);
+  static String escape(final String string) {
+    if (string == null) {
+      return null;
+    }
+    StringBuilder sb = new StringBuilder(string.length() + 16);
+    for (int i = 0; i < string.length(); i++) {
+      char c = string.charAt(i);
+      switch (c) {
+        case '&' -> sb.append("&amp;");
+        case '<' -> sb.append("&lt;");
+        case '>' -> sb.append("&gt;");
+        case '"' -> sb.append("&quot;");
+        case '\'' -> sb.append("&apos;");
+        default -> sb.append(c);
+      }
+    }
+    return sb.toString();
   }
 
   public static String getStatusMessage(String code, String defaultReason) {
 
-    if (code == null || code.length() == 0) {
+    if (code == null || code.isEmpty()) {
       return defaultReason;
     }
 

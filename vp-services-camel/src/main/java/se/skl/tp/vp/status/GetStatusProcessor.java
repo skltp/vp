@@ -144,7 +144,7 @@ public class GetStatusProcessor implements Processor {
         MemoryUtil.getTotalCapacity());
   }
 
-  private List getEndpointInfo() {
+  private List<String> getEndpointInfo() {
 	    List<String> endPoints = new ArrayList<>();
 	    List<Route> routes = camelContext.getRoutes();
 	    for (Route route : routes) {

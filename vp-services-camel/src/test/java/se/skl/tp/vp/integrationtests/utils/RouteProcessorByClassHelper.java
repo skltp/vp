@@ -24,8 +24,8 @@ public class RouteProcessorByClassHelper<T> {
       if (fClass.isInstance(processor)) {
         return createResult((T) processor, orderOfApperance);
       }
-      if (processor instanceof Navigate) {
-        Optional<Map<T, Integer>> tmpres = internalFind((Navigate) processor, orderOfApperance);
+      if (processor instanceof Navigate<?> nested) {
+        Optional<Map<T, Integer>> tmpres = internalFind((Navigate<Processor>) nested, orderOfApperance);
         if (tmpres.isPresent()) {
           return tmpres;
         }

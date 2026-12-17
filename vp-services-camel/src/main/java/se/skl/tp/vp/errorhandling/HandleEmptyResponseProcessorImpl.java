@@ -24,7 +24,7 @@ public class HandleEmptyResponseProcessorImpl implements HandleEmptyResponseProc
         try {
             Integer httpResponseCode = exchange.getIn().getHeader(Exchange.HTTP_RESPONSE_CODE, Integer.class);
             String strPayload = exchange.getIn().getBody(String.class);
-            if (strPayload == null || strPayload.length() == 0 ) {
+            if (strPayload == null || strPayload.isEmpty() ) {
                 log.debug("Found return message with length 0, replace with SoapFault because CXF doesn't like the empty string");
                 VpSemanticErrorCodeEnum errorCode = VpSemanticErrorCodeEnum.getDefault();
                 String message = exceptionUtil.createMessage(errorCode);

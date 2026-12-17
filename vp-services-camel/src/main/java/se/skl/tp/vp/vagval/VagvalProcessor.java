@@ -66,9 +66,9 @@ public class VagvalProcessor implements Processor {
             throw exceptionUtil.createVpSemanticException(VpSemanticErrorCodeEnum.VP006, getRequestSummaryString(tjanstegranssnitt, receiverAddress));
         }
 
-        RoutingInfo routingInfo = routingInfos.get(0);
+        RoutingInfo routingInfo = routingInfos.getFirst();
 
-        if (routingInfo.getAddress() == null || routingInfo.getAddress().trim().length() == 0) {
+        if (routingInfo.getAddress() == null || routingInfo.getAddress().trim().isEmpty()) {
             throw exceptionUtil.createVpSemanticException(VpSemanticErrorCodeEnum.VP010, getRequestSummaryString(tjanstegranssnitt, receiverAddress));
         }
 

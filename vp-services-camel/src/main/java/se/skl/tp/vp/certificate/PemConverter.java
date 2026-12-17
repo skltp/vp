@@ -35,11 +35,11 @@ public class PemConverter {
     log.debug("Pem certificate in: {}", pemCertString);
 
     InputStream certificateInfo = extractCerticate(pemCertString);
-    Certificate certificate = generateX509Certificate(certificateInfo);
+    X509Certificate certificate = (X509Certificate) generateX509Certificate(certificateInfo);
 
     log.debug("Certificate converted to X509Certificate!");
-    log.debug("Certificate principalname: {}", ((X509Certificate) certificate).getSubjectX500Principal().getName());
-    return (X509Certificate) certificate;
+    log.debug("Certificate principalname: {}", certificate.getSubjectX500Principal().getName());
+    return certificate;
   }
 
   private static Certificate generateX509Certificate(InputStream is) throws CertificateException {
@@ -66,7 +66,7 @@ public class PemConverter {
   }
 
   public static boolean isPEMCertificate(Object certificate) {
-    if (certificate instanceof String && containsCorrectPemHeaders((String) certificate)) {
+    if (certificate instanceof String pem && containsCorrectPemHeaders(pem)) {
       log.debug("Found possible PEM-encoded certificate in httpheader {{http.forwarded.header.auth_cert}}");
       return true;
     }

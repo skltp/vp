@@ -60,8 +60,8 @@ public class HttpUnexpectedContinueServerHandler extends SimpleChannelInboundHan
 
     @Override
     protected void channelRead0(ChannelHandlerContext ctx, Object msg) {
-        if (msg instanceof HttpRequest) {
-            HttpRequest request = this.request = (HttpRequest) msg;
+        if (msg instanceof HttpRequest request) {
+            this.request = request;
 
             // Trigger a 100-Continue once
             if(!sent100Continue) {
@@ -104,8 +104,7 @@ public class HttpUnexpectedContinueServerHandler extends SimpleChannelInboundHan
             appendDecoderResult(buf, request);
         }
 
-        if (msg instanceof HttpContent) {
-            HttpContent httpContent = (HttpContent) msg;
+        if (msg instanceof HttpContent httpContent) {
 
             ByteBuf content = httpContent.content();
             if (content.isReadable()) {
@@ -115,10 +114,9 @@ public class HttpUnexpectedContinueServerHandler extends SimpleChannelInboundHan
                 appendDecoderResult(buf, request);
             }
 
-            if (msg instanceof LastHttpContent) {
+            if (msg instanceof LastHttpContent trailer) {
                 buf.append("END OF CONTENT\r\n");
 
-                LastHttpContent trailer = (LastHttpContent) msg;
                 if (!trailer.trailingHeaders().isEmpty()) {
                     buf.append("\r\n");
                     for (CharSequence name: trailer.trailingHeaders().names()) {

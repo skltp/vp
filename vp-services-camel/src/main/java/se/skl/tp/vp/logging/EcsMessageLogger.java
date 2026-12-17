@@ -3,7 +3,7 @@ package se.skl.tp.vp.logging;
 import org.apache.camel.Exchange;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.lang.NonNull;
+import org.jspecify.annotations.NonNull;
 import se.skl.tp.vp.constants.VPExchangeProperties;
 import se.skl.tp.vp.logging.logentry.EcsLogEntry;
 

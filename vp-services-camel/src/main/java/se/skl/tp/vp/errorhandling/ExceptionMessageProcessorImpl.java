@@ -28,8 +28,7 @@ public class ExceptionMessageProcessorImpl implements ExceptionMessageProcessor 
     String message = throwable.getMessage();
     String messageDetails = throwable.toString();
 
-    if (throwable instanceof VpRuntimeException) {
-      VpRuntimeException exception = (VpRuntimeException) throwable;
+    if (throwable instanceof VpRuntimeException exception) {
       errorCode = exception.getErrorCode();
       messageDetails = exception.getMessageDetails();
       message = exceptionUtil.createMessage(errorCode);

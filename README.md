@@ -3,6 +3,7 @@ VirtualiseringsPlattformen (VP), byggd med Apache Camel. <br/>
 [Mer information om VP](https://inera.atlassian.net/wiki/spaces/NTJPI/pages/3187247396/VP+Camel) <br/>
 
 **Bygga projektet:<br/>**
+Kräver JDK 25 (även för Maven, se `.mvn/jvm.config`).<br/>
 _mvn clean install_<br/>
 
 **Köra automatiska tester<br/>**

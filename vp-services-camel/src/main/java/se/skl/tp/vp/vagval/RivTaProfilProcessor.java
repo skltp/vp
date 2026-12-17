@@ -89,31 +89,23 @@ public class RivTaProfilProcessor implements Processor {
 
         while (reader.hasNext()) {
             switch (event) {
-                case XMLStreamConstants.START_ELEMENT:
+                case XMLStreamConstants.START_ELEMENT -> {
                     read++;
                     writeStartElement(reader, writer, fromAddressingNs, toAddressingNs, fromAddressingElement, toAddressingElement);
-                    break;
-                case XMLStreamConstants.END_ELEMENT:
+                }
+                case XMLStreamConstants.END_ELEMENT -> {
                     writer.writeEndElement();
                     read--;
                     if (read <= 0) {
                         writer.writeEndDocument();
                         return os;
                     }
-                    break;
-                case XMLStreamConstants.CHARACTERS:
-                    writer.writeCharacters(reader.getText());
-                    break;
-                case XMLStreamConstants.START_DOCUMENT:
-                case XMLStreamConstants.END_DOCUMENT:
-                case XMLStreamConstants.ATTRIBUTE:
-                case XMLStreamConstants.NAMESPACE:
-                    break;
-                case XMLStreamConstants.COMMENT:
-                    writer.writeComment(reader.getText());
-                    break;
-                default:
-                    break;
+                }
+                case XMLStreamConstants.CHARACTERS -> writer.writeCharacters(reader.getText());
+                case XMLStreamConstants.COMMENT -> writer.writeComment(reader.getText());
+                default -> {
+                    // START_DOCUMENT, END_DOCUMENT, ATTRIBUTE, NAMESPACE and other events are not copied.
+                }
             }
             event = reader.next();
         }
@@ -172,7 +164,7 @@ public class RivTaProfilProcessor implements Processor {
         // We need this check because namespace writing works
         // different on Woodstox and the RI.
         if (writeElementNS) {
-            if (prefix.length() == 0) {
+            if (prefix.isEmpty()) {
                 writer.writeDefaultNamespace(uri);
             } else {
                 writer.writeNamespace(prefix, uri);
@@ -187,7 +179,7 @@ public class RivTaProfilProcessor implements Processor {
     private static void writeOutElementName(XMLStreamWriter writer, String uri, String local,
         String prefix) throws XMLStreamException {
         if (uri != null) {
-            if (prefix.length() == 0 && StringUtils.isEmpty(uri)) {
+            if (prefix.isEmpty() && StringUtils.isEmpty(uri)) {
                 writer.writeStartElement(local);
                 writer.setDefaultNamespace(uri);
 
@@ -215,7 +207,7 @@ public class RivTaProfilProcessor implements Processor {
                 nsPrefix = "";
             }
 
-            if (nsPrefix.length() == 0) {
+            if (nsPrefix.isEmpty()) {
                 writer.writeDefaultNamespace(nsURI);
             } else {
                 writer.writeNamespace(nsPrefix, nsURI);
@@ -239,9 +231,9 @@ public class RivTaProfilProcessor implements Processor {
             }
 
             String nsPrefix = reader.getAttributePrefix(i);
-            if (ns == null || ns.length() == 0) {
+            if (ns == null || ns.isEmpty()) {
                 writer.writeAttribute(reader.getAttributeLocalName(i), reader.getAttributeValue(i));
-            } else if (nsPrefix == null || nsPrefix.length() == 0) {
+            } else if (nsPrefix == null || nsPrefix.isEmpty()) {
                 writer.writeAttribute(reader.getAttributeNamespace(i), reader.getAttributeLocalName(i),
                         reader.getAttributeValue(i));
             } else {

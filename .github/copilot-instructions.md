@@ -6,7 +6,7 @@ VP is a SOAP/HTTP message-routing intermediary in the Swedish national health IT
 **Key domain terms:** *vägval* = routing entry, *behörighet* = authorization entry, *TAK* = Service Addressing Catalogue, *HSA* = national organisational directory, *RIV-TA* = interoperability profile, *logical address / receiverId* = the HSA-ID of the target organisation, *senderId* = consumer HSA-ID extracted from certificate `SERIALNUMBER`.
 
 ## Tech Stack
-Java 17 · Spring Boot 4.1.3 · Apache Camel 4.22.3 · Apache CXF 4.2.5 · Netty 4.2 HTTP (transport) · Tomcat (actuator/management) · Maven 3.9+ (multi-module) · Lombok · Log4j2 (ECS + legacy layouts) · JUnit 6 + `camel-test-spring-junit6`
+Java 25 · Spring Boot 4.1.3 · Apache Camel 4.22.3 · Apache CXF 4.2.5 · Netty 4.2 HTTP (transport) · Tomcat (actuator/management) · Maven 3.9+ (multi-module) · Lombok · Log4j2 (ECS + legacy layouts) · JUnit 6 + `camel-test-spring-junit6`
 
 ## Module Layout
 | Module | Purpose |
@@ -38,6 +38,7 @@ All business logic lives under `vp-services-camel/src/main/java/se/skl/tp/vp/`.
 `se.skltp.takcache`, `se.skl.tp.hsa.cache`, `se.skl.tp.behorighet`, `se.skl.tp.vagval` — scanned via `@ComponentScan` in `BeansConfiguration`.
 
 ## Build Commands (run from repo root `vp/`)
+Requires JDK 25 for Maven itself (`.mvn/jvm.config` uses a JDK 23+ flag). Annotation processors (Lombok, `spring-boot-configuration-processor`) are declared explicitly in `annotationProcessorPaths` since JDK 23+ disables implicit processing; Mockito is loaded as a `-javaagent` in Surefire/Failsafe.
 ```
 mvn clean install -DskipTests        # Compile all modules (~2 min)
 mvn verify                            # Unit + integration tests (~5 min)
@@ -47,7 +48,7 @@ mvn verify -pl vp-services-camel -Dit.test=ClassName     # Single IT test
 No external services needed — tests use embedded mocks (`MockProducer`, `TakMockWebService`).
 
 ### Known safe-to-ignore warnings
-- `MockBean has been deprecated` — existing test code uses the old annotation.
+- Compilation should produce no deprecation warnings (`showDeprecation` is enabled); fix new ones rather than ignoring them.
 - `HttpObjectDecoder.java` and `HttpObjectAggregator.java` are intentional Netty 4.2.21.Final classpath overrides; keep them synchronized with the matching `.4.2.21.Final.original` sources.
 
 ## Coding Conventions

@@ -4,7 +4,7 @@ import jakarta.annotation.PostConstruct;
 import org.apache.camel.CamelContext;
 import org.apache.camel.support.jsse.*;
 import org.springframework.boot.ssl.SslManagerBundle;
-import org.springframework.lang.NonNull;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ssl.SslBundle;
 import org.springframework.boot.ssl.SslBundles;
@@ -146,7 +146,7 @@ public class SSLContextParametersConfig {
 
         SecureSocketProtocolsParameters sspp = createSecureProtocolParameters(securityProperties.getAllowedIncomingProtocols());
         sslContextParameters.setSecureSocketProtocols(sspp);
-        sslContextParameters.setSecureSocketProtocol(sspp.getSecureSocketProtocol().get(0));
+        sslContextParameters.setSecureSocketProtocol(sspp.getSecureSocketProtocol().getFirst());
 
         // Set cipher suites
         if (notAllowingAllCiphers(securityProperties.getAllowedIncomingCipherSuites())) {

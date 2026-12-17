@@ -10,6 +10,10 @@
   <artifactId>vp-services-camel</artifactId>
   <name>vp-services-camel</name>
   <description>SKLTP VP Services byggt med Camel och Spring Boot</description>
+  <properties>
+    <!-- Resolved at execution time from maven-dependency-plugin:properties. -->
+    <argLine.mockito>-javaagent:${org.mockito:mockito-core:jar}</argLine.mockito>
+  </properties>
   <dependencies>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -173,6 +177,27 @@
 
   <build>
     <plugins>
+      <plugin>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <goals>
+              <goal>properties</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+          <annotationProcessorPaths combine.children="append">
+            <path>
+              <groupId>org.springframework.boot</groupId>
+              <artifactId>spring-boot-configuration-processor</artifactId>
+            </path>
+          </annotationProcessorPaths>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>

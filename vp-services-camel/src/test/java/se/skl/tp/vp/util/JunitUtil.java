@@ -25,10 +25,10 @@ public class JunitUtil {
 
 
 			String actualValue = "";
-			if (group instanceof Integer) {
-				actualValue = matcher.group((Integer) group);
-			} else if (group instanceof String) {
-				actualValue = matcher.group((String) group);
+			if (group instanceof Integer index) {
+				actualValue = matcher.group(index);
+			} else if (group instanceof String name) {
+				actualValue = matcher.group(name);
 			} else {
 				throw new AssertionError("Pattern didn't match any group");
 			}

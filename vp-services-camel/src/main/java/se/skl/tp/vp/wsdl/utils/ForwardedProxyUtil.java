@@ -1,9 +1,6 @@
 package se.skl.tp.vp.wsdl.utils;
 
 import java.net.MalformedURLException;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.ToString;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,13 +21,6 @@ public class ForwardedProxyUtil {
     return new ProxyUrl(protocol, host, port);
   }
 
-  @Data
-  @AllArgsConstructor
-  @ToString
-  public class ProxyUrl {
-    String protocol;
-    String host;
-    String port;
-  }
+  public record ProxyUrl(String protocol, String host, String port) {}
 
 }

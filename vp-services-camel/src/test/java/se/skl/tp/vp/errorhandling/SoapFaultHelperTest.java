@@ -2,6 +2,7 @@ package se.skl.tp.vp.errorhandling;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.apache.camel.CamelContext;
@@ -46,6 +47,14 @@ public class SoapFaultHelperTest {
     assertEquals(exchange.getProperty(VPExchangeProperties.SESSION_ERROR_CODE), VpSemanticErrorCodeEnum.VP001.toString());
 
   }
+
+  @Test
+  public void escapeEscapesXmlEntitiesOnly() {
+    assertEquals("&lt;a href=&quot;x&quot;&gt;&apos;b&apos; &amp; åäö\t\u0001",
+        SoapFaultHelper.escape("<a href=\"x\">'b' & åäö\t\u0001"));
+    assertNull(SoapFaultHelper.escape(null));
+  }
+
   private Exchange createExchange() {
     CamelContext ctx = new DefaultCamelContext();
     return new DefaultExchange(ctx);
