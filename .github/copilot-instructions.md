@@ -38,7 +38,7 @@ All business logic lives under `vp-services-camel/src/main/java/se/skl/tp/vp/`.
 `se.skltp.takcache`, `se.skl.tp.hsa.cache`, `se.skl.tp.behorighet`, `se.skl.tp.vagval` — scanned via `@ComponentScan` in `BeansConfiguration`.
 
 ## Build Commands (run from repo root `vp/`)
-Requires JDK 25 for Maven itself (`.mvn/jvm.config` uses a JDK 23+ flag). Annotation processors (Lombok, `spring-boot-configuration-processor`) are declared explicitly in `annotationProcessorPaths` since JDK 23+ disables implicit processing; Mockito is loaded as a `-javaagent` in Surefire/Failsafe.
+Requires JDK 25 for Maven itself (`.mvn/jvm.config` uses a JDK 23+ flag). Annotation processors (Lombok, `spring-boot-configuration-processor`) are declared explicitly in `annotationProcessorPaths` since JDK 23+ disables implicit processing; Mockito is loaded as a `-javaagent` in Surefire/Failsafe; its path is built from the pinned `mockito.version` (parent POM), so align that property with Spring Boot's Mockito version when upgrading Boot.
 ```
 mvn clean install -DskipTests        # Compile all modules (~2 min)
 mvn verify                            # Unit + integration tests (~5 min)

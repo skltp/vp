@@ -52,10 +52,10 @@
     <log4j2.version>2.25.5</log4j2.version> <!-- JUL 2026. Aligned with Spring Boot. -->
     <dom4j.version>2.2.0</dom4j.version> <!-- JUN 2025. Latest as of DEC 2026. -->
     <bouncycastle.version>1.87</bouncycastle.version> <!-- NOV 2026 -->
+    <mockito.version>5.23.0</mockito.version> <!-- Aligned with Spring Boot. Pinned because argLine.mockito needs the exact jar path. -->
 
     <!-- Plugins -->
     <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version> <!-- Aligned with Spring Boot. -->
-    <maven-dependency-plugin.version>3.10.0</maven-dependency-plugin.version> <!-- Aligned with Spring Boot. -->
     <maven-release-plugin.version>3.3.1</maven-release-plugin.version> <!-- DEC 2025. Latest as of DEC 2026. -->
     <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version> <!-- OCT 2026 -->
     <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version> <!-- OCT 2026 -->
@@ -86,6 +86,15 @@
         <groupId>org.apache.cxf</groupId>
         <artifactId>cxf-bom</artifactId>
         <version>${cxf.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <!-- Keeps the Mockito on the test classpath identical to the -javaagent jar in argLine.mockito. -->
+      <dependency>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-bom</artifactId>
+        <version>${mockito.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -181,10 +190,6 @@
               </path>
             </annotationProcessorPaths>
           </configuration>
-        </plugin>
-        <plugin>
-          <artifactId>maven-dependency-plugin</artifactId>
-          <version>${maven-dependency-plugin.version}</version>
         </plugin>
         <plugin>
           <artifactId>maven-release-plugin</artifactId>

@@ -1,6 +1,7 @@
 package se.skl.tp.vp.wsdl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static se.skl.tp.vp.xmlutil.XmlHelper.selectXPathStringValue;
 import static se.skl.tp.vp.util.JunitUtil.assertStringContains;
@@ -16,6 +17,8 @@ import org.apache.camel.support.DefaultExchange;
 import org.dom4j.Document;
 import org.dom4j.DocumentHelper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.apache.camel.test.spring.junit6.CamelSpringBootTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -96,6 +99,46 @@ public class WsdlProcessorImplTest {
     assertStringContains(body, "https://vp-proxy-dns-name:443/vp/clinicalprocess/healthcond/certificate/GetCertificate/2/rivtabp21?xsd=GetCertificateResponder_2.1.xsd");
     assertStringContains(body, "https://vp-proxy-dns-name:443/vp/clinicalprocess/healthcond/certificate/GetCertificate/2/rivtabp21?xsd=../../core_components/itintegration_registry_1.0.xsd");
     assertStringContains(body, "<soap:address location=\"https://vp-proxy-dns-name:443/vp/clinicalprocess/healthcond/certificate/GetCertificate/2/rivtabp21\"/>");
+  }
+
+  @Test
+  public void noMatchingWsdlShouldListPathsWithProxyHostContainingUnderscore() throws Exception {
+    Exchange ex = createMessageWithForwardedHeader("http://0.0.0.0:8080/vp/MyUnmatchedUri?wsdl");
+    ex.getIn().setHeader(proxyHttpForwardedHeaderProperties.getHost(), "vp_proxy");
+    wsdlProcessor.process(ex);
+    String body = ex.getIn().getBody(String.class);
+    assertStringContains(body, "https://vp_proxy:443/vp/clinicalprocess/healthcond/certificate/GetCertificate/2/rivtabp21?wsdl");
+  }
+
+  @Test
+  public void getXsdWithoutImportsWithProxyHostContainingUnderscore() throws Exception {
+    Exchange ex = createMessageWithForwardedHeader(XSD_REFERENCED_IN_WSDL);
+    ex.getIn().setHeader(proxyHttpForwardedHeaderProperties.getHost(), "vp_proxy");
+    ex.getIn().setHeader("xsd", "../../core_components/itintegration_registry_1.0.xsd");
+    wsdlProcessor.process(ex);
+    Document document = DocumentHelper.parseText(ex.getIn().getBody(String.class));
+    assertEquals("urn:riv:itintegration:registry:1", selectXPathStringValue(document, "schema/@targetNamespace"));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+      "https, vp_proxy,       443,  /vp/x?wsdl, https://vp_proxy:443/vp/x?wsdl",
+      "http,  some.server.se, -1,   /vp/x?wsdl, http://some.server.se/vp/x?wsdl",
+      "https, ::1,            8443, /vp/x?wsdl, https://[::1]:8443/vp/x?wsdl",
+      "https, [::1],          8443, /vp/x?wsdl, https://[::1]:8443/vp/x?wsdl",
+      "http,  0.0.0.0,        8080, '',         http://0.0.0.0:8080"
+  })
+  public void toUrlShouldBuildSameUrlAsDeprecatedUrlConstructor(String protocol, String host, int port, String file, String expected) throws Exception {
+    URL url = WsdlProcessorImpl.toUrl(protocol, host, port, file);
+    assertEquals(expected, url.toString());
+    assertEquals(host.startsWith("[") || !host.contains(":") ? host : "[" + host + "]", url.getHost());
+    assertEquals(port, url.getPort());
+  }
+
+  @ParameterizedTest
+  @CsvSource(delimiter = '|', value = {"a b", "h/evil", "h@x", "h?x", "h#x", "h:80"})
+  public void toUrlShouldRejectInvalidHosts(String host) {
+    assertThrows(MalformedURLException.class, () -> WsdlProcessorImpl.toUrl("http", host, 80, "/vp"));
   }
 
   @Test

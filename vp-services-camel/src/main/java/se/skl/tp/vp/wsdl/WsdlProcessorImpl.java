@@ -80,7 +80,7 @@ public class WsdlProcessorImpl implements WsdlProcessor {
     return exchange.getIn().getHeaders().containsKey("xsd");
   }
 
-  private URL createUrl(Exchange exchange) throws MalformedURLException, URISyntaxException {
+  private URL createUrl(Exchange exchange) throws MalformedURLException {
     URL localUrl = exchange.getIn().getHeader(Exchange.HTTP_URL, URL.class);
     ProxyUrl proxyUrl = forwardedProxyUtil.getForwardProxyUrl(exchange);
 
@@ -89,9 +89,28 @@ public class WsdlProcessorImpl implements WsdlProcessor {
     int port = proxyUrl.port() != null ? Integer.parseInt(proxyUrl.port()) : localUrl.getPort();
     String file = localUrl.getFile();
 
-    // The URI constructor brackets IPv6 hosts the same way the deprecated URL(String, String, int, String) did.
-    String origin = new URI(prot, null, host, port, null, null, null).toString();
-    return URI.create(origin + file).toURL();
+    return toUrl(prot, host, port, file);
+  }
+
+  /**
+   * Replacement for the deprecated {@code new URL(protocol, host, port, file)} with the same results.
+   * The URL is built from a string because the component-based {@code URI} constructors reject
+   * hostnames that URL accepted, e.g. {@code vp_proxy}. The parsed host and port are checked
+   * afterwards so that a host containing e.g. '/' or '@' can't alter the rest of the URL.
+   */
+  static URL toUrl(String protocol, String host, int port, String file) throws MalformedURLException {
+    String urlHost = host.contains(":") && !host.startsWith("[") ? "[" + host + "]" : host;
+    String urlPort = port == -1 ? "" : ":" + port;
+    URL url;
+    try {
+      url = URI.create(protocol + "://" + urlHost + urlPort + file).toURL();
+    } catch (IllegalArgumentException e) {
+      throw new MalformedURLException(e.getMessage());
+    }
+    if (!urlHost.equals(url.getHost()) || url.getUserInfo() != null || url.getPort() != port) {
+      throw new MalformedURLException("Invalid host: " + host);
+    }
+    return url;
   }
 
 

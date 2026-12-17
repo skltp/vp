@@ -11,8 +11,9 @@
   <name>vp-services-camel</name>
   <description>SKLTP VP Services byggt med Camel och Spring Boot</description>
   <properties>
-    <!-- Resolved at execution time from maven-dependency-plugin:properties. -->
-    <argLine.mockito>-javaagent:${org.mockito:mockito-core:jar}</argLine.mockito>
+    <!-- Plain POM interpolation (no plugin execution), so it also resolves when e.g. "mvn surefire:test" is invoked directly.
+         Quoted so a local repository path containing spaces stays one JVM argument. -->
+    <argLine.mockito>"-javaagent:${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</argLine.mockito>
   </properties>
   <dependencies>
     <dependency>
@@ -177,16 +178,6 @@
 
   <build>
     <plugins>
-      <plugin>
-        <artifactId>maven-dependency-plugin</artifactId>
-        <executions>
-          <execution>
-            <goals>
-              <goal>properties</goal>
-            </goals>
-          </execution>
-        </executions>
-      </plugin>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
